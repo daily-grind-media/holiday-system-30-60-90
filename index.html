@@ -49,6 +49,12 @@
   /* ── LAYER 1 engine tokens (motion) — theme-agnostic ── */
   --dur-1:.4s; --dur-2:.7s; --dur-3:1.15s;
   --ease:cubic-bezier(.22,.61,.36,1); --ease-io:cubic-bezier(.76,0,.24,1);
+  /* named motion tokens (one vocabulary across the product) */
+  --m-micro:.18s;      /* hover, toggles, small feedback */
+  --m-standard:.42s;   /* control/state changes */
+  --m-section:.72s;    /* moving between states/sections */
+  --m-phase:1.1s;      /* crossing a phase threshold */
+  --m-complete:1.4s;   /* completion resolutions */
   --pc:var(--p1); --pc-lite:var(--p1-lite);   /* current phase accent, set by engine */
 }
 
@@ -424,9 +430,18 @@ h1,h2,h3,h4{font-family:var(--f-display);font-weight:400;line-height:1.03;letter
 .wsn.primary svg{stroke:var(--champagne);}
 
 /* ═══ JOURNAL LAYER ═══ */
-#journal{position:fixed;inset:0;z-index:115;background:var(--paper);opacity:0;pointer-events:none;transform:translateY(3%);
-  transition:opacity var(--dur-2) var(--ease),transform var(--dur-2) var(--ease);display:flex;flex-direction:column;}
-#journal.show{opacity:1;pointer-events:auto;transform:none;}
+/* Journal is a companion layer that slides in from the side (full-width on mobile) */
+#journal-scrim{position:fixed;inset:0;z-index:115;background:rgba(28,20,12,.30);opacity:0;pointer-events:none;transition:opacity var(--m-standard) var(--ease);}
+#journal-scrim.show{opacity:1;pointer-events:auto;}
+#journal{position:fixed;top:0;right:0;bottom:0;width:min(780px,94vw);z-index:116;background:var(--paper);
+  box-shadow:-40px 0 90px -40px rgba(36,24,12,.55);border-left:1px solid var(--line);
+  transform:translateX(101%);transition:transform var(--m-section) var(--ease-io);display:flex;flex-direction:column;}
+#journal.show{transform:none;}
+.jv-context{padding:14px 40px;border-bottom:1px solid var(--line);background:var(--paper-2);display:flex;align-items:center;gap:14px;flex:none;}
+.jv-context .k{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-3);}
+.jv-context .v{font-family:var(--f-display);font-size:16px;}
+.jv-context .reflect-here{margin-left:auto;font-size:11px;letter-spacing:.06em;color:var(--pc);border:1px solid var(--line);padding:8px 15px;border-radius:20px;transition:border-color var(--m-micro);}
+.jv-context .reflect-here:hover{border-color:var(--pc);}
 .jv-top{display:flex;align-items:center;gap:18px;padding:20px 40px;border-bottom:1px solid var(--line);flex:none;}
 .jv-body{flex:1;overflow-y:auto;}
 .jv-inner{max-width:1080px;margin:0 auto;padding:44px 44px 90px;}
@@ -461,6 +476,102 @@ h1,h2,h3,h4{font-family:var(--f-display);font-weight:400;line-height:1.03;letter
 .ring .fill{stroke-linecap:round;transition:stroke-dashoffset var(--dur-3) var(--ease);}
 .ring .rlabel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--f-display);}
 
+/* ═══ RETURNING ARRIVAL (shortened) ═══ */
+.intro-return{max-width:560px;margin:26px auto 0;border:1px solid var(--line);border-radius:20px;background:linear-gradient(180deg,#FBF7EF,#F1E9DA);
+  padding:28px 32px;text-align:left;box-shadow:var(--sh-soft);opacity:0;transform:translateY(10px);}
+.intro-return.go{animation:rise var(--m-section) var(--ease) .1s forwards;}
+.intro-return .rk{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--pc);font-weight:700;}
+.intro-return .rv{font-family:var(--f-book);font-size:16px;color:var(--ink);margin:6px 0 14px;}
+.intro-return .rrow{display:flex;gap:24px;margin-bottom:18px;flex-wrap:wrap;}
+.intro-return .rrow .c .k{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3);}
+.intro-return .rrow .c .v{font-family:var(--f-display);font-size:18px;margin-top:3px;}
+.intro-return .racts{display:flex;gap:12px;flex-wrap:wrap;}
+
+/* ═══ BLUEPRINT — living artifact (overview preview + full layer) ═══ */
+/* the single progress motif reused everywhere: an editorial SPINE (vertical thread with markers) */
+.spine{position:relative;padding-left:26px;}
+.spine:before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:var(--stone-2);border-radius:2px;}
+.spine .spine-fill{position:absolute;left:6px;top:6px;width:2px;background:linear-gradient(var(--p1),var(--p2),var(--p3));border-radius:2px;transition:height var(--m-complete) var(--ease);}
+.bp-sec{position:relative;padding:16px 0;border-top:1px solid var(--line-2);}
+.bp-sec:first-child{border-top:0;}
+.bp-sec .node{position:absolute;left:-26px;top:20px;width:14px;height:14px;border-radius:50%;background:var(--paper);border:2px solid var(--stone-2);transition:all var(--m-standard) var(--ease);}
+.bp-sec.st-progress .node{border-color:var(--pc);}
+.bp-sec.st-draft .node{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 30%,var(--paper));}
+.bp-sec.st-approved .node{background:var(--pc);border-color:var(--pc);}
+.bp-sec .bp-top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;}
+.bp-sec h4{font-family:var(--f-display);font-size:21px;}
+.bp-state{font-size:9px;letter-spacing:.18em;text-transform:uppercase;padding:4px 11px;border-radius:20px;border:1px solid var(--line);color:var(--ink-3);white-space:nowrap;}
+.bp-sec.st-progress .bp-state{color:var(--pc);border-color:color-mix(in srgb,var(--pc) 40%,transparent);}
+.bp-sec.st-draft .bp-state{color:var(--cognac);border-color:color-mix(in srgb,var(--cognac) 40%,transparent);}
+.bp-sec.st-approved .bp-state{color:#5f7d52;border-color:color-mix(in srgb,#5f7d52 45%,transparent);background:rgba(95,125,82,.06);}
+.bp-preview-text{font-family:var(--f-book);font-size:14px;color:var(--ink-2);margin-top:8px;line-height:1.5;max-width:640px;}
+.bp-preview-text.empty{font-style:italic;color:var(--ink-3);}
+.bp-sec .bp-open{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--pc);margin-top:8px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;}
+
+/* overview preview block */
+.bp-overview{margin:6vh auto 0;border:1px solid var(--line);border-radius:22px;background:#FBF7EF;padding:34px 38px;box-shadow:var(--sh-soft);}
+.bp-overview .bh{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:26px;flex-wrap:wrap;}
+.bp-overview .bh h3{font-size:30px;}
+.bp-overview .bh .sub{font-family:var(--f-book);font-size:15px;color:var(--ink-2);margin-top:6px;max-width:460px;}
+.bp-count{font-family:var(--f-display);font-size:15px;color:var(--pc);}
+
+/* full blueprint layer */
+#blueprint{position:fixed;top:0;right:0;bottom:0;left:0;z-index:114;background:var(--paper);
+  transform:translateY(2%);opacity:0;pointer-events:none;transition:opacity var(--m-section) var(--ease),transform var(--m-section) var(--ease);
+  display:flex;flex-direction:column;}
+#blueprint.show{opacity:1;pointer-events:auto;transform:none;}
+.bp-body{flex:1;overflow-y:auto;}
+.bp-inner{max-width:960px;margin:0 auto;padding:44px 44px 100px;}
+.bp-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:10px;}
+.bp-hero h1{font-size:clamp(38px,6vw,68px);}
+.bp-hero .bhs{font-family:var(--f-book);font-size:16px;color:var(--ink-2);margin-top:12px;max-width:460px;}
+.bp-hero .bring{text-align:center;}
+.bp-hero .bring .rc{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3);margin-top:6px;}
+
+/* ═══ DAY 90 DESTINATION ═══ */
+.day90{margin-top:34px;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:linear-gradient(135deg,#2A211A,#1A130D);color:var(--paper);}
+.day90 .d-top{padding:34px 38px;position:relative;}
+.day90 .d-top:after{content:"90";position:absolute;right:24px;top:-30px;font-family:var(--f-display);font-size:180px;color:rgba(244,238,227,.05);}
+.day90 .eyebrow{color:var(--champagne);}
+.day90 h2{font-size:clamp(30px,4vw,46px);color:var(--paper);margin:12px 0 8px;}
+.day90 p{font-family:var(--f-book);color:rgba(244,238,227,.72);font-size:15px;max-width:620px;}
+.day90 .d-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(244,238,227,.12);border-top:1px solid rgba(244,238,227,.12);}
+.day90 .d-cell{background:#221a13;padding:22px 24px;}
+.day90 .d-cell .k{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--champagne);}
+.day90 .d-cell .v{font-family:var(--f-display);font-size:30px;margin-top:8px;}
+.day90 .d-cell .v small{font-family:var(--f-sans);font-size:12px;color:rgba(244,238,227,.6);}
+.day90 .d-list{padding:26px 38px;}
+.day90 .d-list .k{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--champagne);margin-bottom:14px;}
+.d-deliv{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid rgba(244,238,227,.1);font-size:14px;color:rgba(244,238,227,.85);}
+.d-deliv:first-of-type{border-top:0;}
+.d-deliv .dot{width:7px;height:7px;border-radius:50%;background:rgba(244,238,227,.3);flex:none;}
+.d-deliv.on .dot{background:var(--champagne);}
+.day90 .d-next{padding:26px 38px 34px;border-top:1px solid rgba(244,238,227,.12);}
+.day90 .d-next .btn{background:var(--champagne);color:var(--espresso);}
+.day90 .d-next .btn svg{stroke:var(--espresso);}
+
+/* completion confirmation (restrained two-step) */
+.confirm-wrap{margin-top:24px;display:inline-flex;flex-direction:column;align-items:center;gap:14px;}
+.confirm-q{font-family:var(--f-book);font-size:15px;color:var(--ink-2);opacity:0;max-height:0;overflow:hidden;transition:opacity var(--m-standard) var(--ease),max-height var(--m-standard) var(--ease);}
+.confirm-wrap.confirming .confirm-q{opacity:1;max-height:60px;}
+.confirm-row{display:flex;gap:12px;}
+.completed-summary{margin-top:28px;max-width:520px;margin-left:auto;margin-right:auto;text-align:left;border:1px solid var(--line);border-radius:16px;background:#FBF7EF;padding:22px 24px;opacity:0;max-height:0;overflow:hidden;transition:opacity var(--m-section) var(--ease),max-height var(--m-section) var(--ease);}
+.completed-summary.show{opacity:1;max-height:400px;}
+.completed-summary .k{font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:#5f7d52;font-weight:700;margin-bottom:12px;}
+.cs-item{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:14px;color:var(--ink);}
+.cs-item svg{width:15px;height:15px;stroke:#5f7d52;fill:none;stroke-width:2;flex:none;margin-top:3px;}
+
+/* PHASE THRESHOLD reveal — the label crosses in as the block enters */
+.pin-head h2{clip-path:inset(0 0 0 0);}
+.phase-block .pin-head h2,.phase-block .pin-head .k,.phase-block .pin-head .desc,.phase-block .pin-head .have{
+  opacity:0;transform:translateY(18px);transition:opacity var(--m-phase) var(--ease),transform var(--m-phase) var(--ease);}
+.phase-block.entered .pin-head h2{opacity:1;transform:none;}
+.phase-block.entered .pin-head .k{opacity:1;transform:none;transition-delay:.05s;}
+.phase-block.entered .pin-head .desc{opacity:1;transform:none;transition-delay:.12s;}
+.phase-block.entered .pin-head .have{opacity:1;transform:none;transition-delay:.2s;}
+.phase-block .pin-num{opacity:0;transition:opacity var(--m-phase) var(--ease);}
+.phase-block.entered .pin-num{opacity:1;}
+
 /* ═══ RESPONSIVE ═══ */
 @media(max-width:960px){
   .wrap{padding:0 24px;}
@@ -488,7 +599,9 @@ h1,h2,h3,h4{font-family:var(--f-display);font-weight:400;line-height:1.03;letter
   *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important;}
   .pin{position:relative;height:auto;} .pin-num{display:none;}
   .rail{display:none!important;} .rail-stack{display:flex!important;flex-direction:column;gap:16px;padding:0;}
-  #intro .intro-title .w,.intro-eyebrow,.intro-sub,.intro-path,.intro-enter,.intro-scroll{opacity:1!important;transform:none!important;}
+  #intro .intro-title .w,.intro-eyebrow,.intro-sub,.intro-path,.intro-enter,.intro-scroll,.intro-return{opacity:1!important;transform:none!important;}
+  .phase-block .pin-head h2,.phase-block .pin-head .k,.phase-block .pin-head .desc,.phase-block .pin-head .have{opacity:1!important;transform:none!important;}
+  .completed-summary,.confirm-q{max-height:none!important;opacity:1!important;}
   .ws-wm,#env .word{display:none;}
 }
 </style>
@@ -557,11 +670,16 @@ h1,h2,h3,h4{font-family:var(--f-display);font-weight:400;line-height:1.03;letter
   <div id="phaseBlocks"></div>
 
   <div class="wrap">
-    <section class="destination" data-reveal>
-      <div class="eyebrow">The Destination · Day 90</div>
-      <h3 class="serif">A real, professional, launch-ready business.</h3>
-      <p>Not a full client list. Not a replaced income. Something quieter and more powerful — a business that genuinely exists and is ready to be introduced, on your terms.</p>
-      <div class="dest-grid" id="destGrid"></div>
+    <!-- Living blueprint preview — the work accumulates in view -->
+    <section class="bp-overview" data-reveal>
+      <div class="bh">
+        <div><div class="eyebrow">Your Blueprint · Taking shape</div>
+          <h3 class="serif">You're not doing exercises. You're building a business.</h3>
+          <div class="sub">Each approved deliverable fills in a section of your blueprint. Here is where it stands.</div></div>
+        <div style="text-align:right"><div class="bp-count" id="bpCountOv">0 / 8 sections</div>
+          <button class="btn ghost small" id="openBlueprintOv" style="margin-top:12px">View your full blueprint</button></div>
+      </div>
+      <div class="spine" id="bpSpineOv"><div class="spine-fill" id="bpSpineFillOv"></div></div>
     </section>
     <div style="padding:60px 0;text-align:center;color:var(--ink-3);font-size:11px;letter-spacing:.2em;text-transform:uppercase">Megan Holiday · Business Blueprint · A living workspace</div>
   </div>
@@ -575,6 +693,7 @@ h1,h2,h3,h4{font-family:var(--f-display);font-weight:400;line-height:1.03;letter
     <div class="l1" id="capL1">Phase One</div><div class="l2" id="capL2">Vision</div>
   </div>
   <button class="cap-btn" id="capFwd" aria-label="Next chapter"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+  <button class="cap-btn" id="capBlueprint" aria-label="View your blueprint"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z M4 10h16M9 10v9"/></svg></button>
   <button class="cap-btn" id="capJournal" aria-label="Open journal"><svg viewBox="0 0 24 24"><path d="M6 4h11a2 2 0 012 2v14H8a2 2 0 01-2-2z M6 4v14"/></svg></button>
 </nav>
 <div id="cap-panel" aria-label="Journey map">
@@ -609,11 +728,16 @@ h1,h2,h3,h4{font-family:var(--f-display);font-weight:400;line-height:1.03;letter
   </div>
 </section>
 
-<!-- ═══ JOURNAL LAYER ═══ -->
+<!-- ═══ JOURNAL — companion layer (slides in from the side) ═══ -->
+<div id="journal-scrim" aria-hidden="true"></div>
 <section id="journal" aria-label="Journal" aria-hidden="true">
   <div class="jv-top">
     <button class="ws-close" id="jvClose" aria-label="Close journal"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="ws-crumb">Your Journal</div>
+  </div>
+  <div class="jv-context" id="jvContext">
+    <div><div class="k">You are here</div><div class="v serif" id="jvHere">Overview</div></div>
+    <button class="reflect-here" id="jvReflectHere">＋ Reflect on this chapter</button>
   </div>
   <div class="jv-body"><div class="jv-inner">
     <div class="eyebrow" style="margin-bottom:12px">Your Journal</div>
@@ -625,6 +749,23 @@ h1,h2,h3,h4{font-family:var(--f-display);font-weight:400;line-height:1.03;letter
       <div class="jv-card"><div class="k">Notes</div><div id="jvNotes"></div></div>
       <div class="jv-card full"><div class="k">Decisions & Saved Ideas</div><div id="jvDecisions"></div></div>
     </div>
+  </div></div>
+</section>
+
+<!-- ═══ BLUEPRINT LAYER — the accumulating artifact + Day 90 destination ═══ -->
+<section id="blueprint" aria-label="Your business blueprint" aria-hidden="true">
+  <div class="ws-top">
+    <button class="ws-close" id="bpClose" aria-label="Return to journey"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="ws-crumb">Your Business Blueprint</div>
+  </div>
+  <div class="bp-body"><div class="bp-inner">
+    <div class="bp-hero">
+      <div><div class="eyebrow">Your Blueprint</div><h1 class="serif">The business, taking shape.</h1>
+        <div class="bhs">Every approved deliverable becomes part of this. It grows with you — there's no need to wait until Day 90 to see it.</div></div>
+      <div class="bring"><div class="ring" id="bpHeroRing"></div><div class="rc">Blueprint complete</div></div>
+    </div>
+    <div class="spine" id="bpSpine" style="margin-top:36px"><div class="spine-fill" id="bpSpineFill"></div></div>
+    <div id="day90Wrap"></div>
   </div></div>
 </section>
 
@@ -851,6 +992,26 @@ const WS_STATES=["intro","explore","build","review","complete"];
 const WS_LABELS={intro:"Introduction",explore:"Explore",build:"Build",review:"Review",complete:"Complete"};
 
 /* ════════════════════════════════════════════════════════════
+   LAYER 4 · CLIENT CONFIGURATION
+   Maps roadmap weeks → the 8 sections of the living Business
+   Blueprint. Re-mapping here changes what "assembles" without
+   touching the engine. preview() returns a short representative
+   string drawn from the user's own saved answers.
+   ════════════════════════════════════════════════════════════ */
+const bpBuild=(wid,bid)=>{const v=val(S.build,wid,bid);return v&&(''+v).trim()?(''+v).trim():'';};
+const bpEx=(wid,pid)=>{const v=val(S.explore,wid,pid);if(!v)return '';return Array.isArray(v)?v.join(' · '):(''+v).trim();};
+const BLUEPRINT_SECTIONS=[
+  {id:"vision",title:"Vision",weeks:["w1"],preview:()=>bpBuild("w1","b1")||bpEx("w1","e1")},
+  {id:"concept",title:"Business Concept",weeks:["w2"],preview:()=>[bpBuild("w2","b4"),bpBuild("w2","b3")].filter(Boolean).join(" — ")},
+  {id:"audience",title:"Audience",weeks:["w2","w1"],preview:()=>bpEx("w2","e4")||bpEx("w1","e3")},
+  {id:"positioning",title:"Positioning",weeks:["w5","w7"],preview:()=>bpBuild("w5","b3")||bpEx("w5","e1")},
+  {id:"brand",title:"Brand Direction",weeks:["w3"],preview:()=>bpBuild("w3","b2")||bpEx("w3","e1")},
+  {id:"offer",title:"Offer & Services",weeks:["w5"],preview:()=>bpBuild("w5","b1")},
+  {id:"voice",title:"Voice & Messaging",weeks:["w7"],preview:()=>bpBuild("w7","b4")||bpBuild("w7","b1")},
+  {id:"launch",title:"Launch Foundation",weeks:["w4","w10","w12"],preview:()=>bpBuild("w4","b3")||bpBuild("w12","b1")}
+];
+
+/* ════════════════════════════════════════════════════════════
    LAYER 1 · EXPERIENCE ENGINE
    Reusable across themes/content. Sections:
      [E1] State + storage (+ future Supabase seam)
@@ -970,6 +1131,7 @@ function runIntro(){
 let introDismissed=false;
 function dismissIntro(){
   if(introDismissed)return;introDismissed=true;
+  S.visited=true;save();   // next arrival is the shortened returning version
   $('#intro').classList.add('lift');
   document.body.classList.remove('locked');
   setTimeout(()=>{$('#intro').style.display='none';
@@ -1097,10 +1259,12 @@ function buildDest(){
 }
 
 /* ── [E7] WEEK WORKSPACE STATE MACHINE ── */
-let WS={wid:null, state:"intro", exIndex:0};
+let WS={wid:null, state:"intro", exIndex:0, confirming:false};
 function openWeek(wid,state){
   const w=weekById(wid);if(!w)return;
-  WS.wid=wid;WS.state=state||S.ui['state_'+wid]||"intro";WS.exIndex=0;
+  if($('#blueprint').classList.contains('show'))closeBlueprint();
+  if(journal.classList.contains('show'))closeJournal();
+  WS.wid=wid;WS.state=state||S.ui['state_'+wid]||"intro";WS.exIndex=0;WS.confirming=false;
   const p=w.phase;setEnv(p.accent,p.accentLite);
   $('#wsPhaseLabel').textContent="Phase "+p.roman;
   $('#wsWeekLabel').textContent=w.no+" · "+w.title;
@@ -1136,7 +1300,7 @@ function setStateActive(){
   S.ui['state_'+WS.wid]=WS.state;save();
   updateCapsule();   // keep floating nav's phase·state label in sync
 }
-function gotoState(s){WS.state=s;WS.exIndex=0;renderState();$('#wsBody').scrollTop=0;}
+function gotoState(s){WS.state=s;WS.exIndex=0;WS.confirming=false;renderState();$('#wsBody').scrollTop=0;}
 function renderState(){
   const w=weekById(WS.wid);
   renderIntro(w);renderExplore(w);renderBuild(w);renderReview(w);renderComplete(w);
@@ -1253,15 +1417,29 @@ function renderReview(w){
 }
 /* COMPLETE */
 function renderComplete(w){
-  const done=delivDone(w);
+  const done=delivDone(w),confirming=WS.confirming&&!done;
+  const check=`<svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>`;
+  let action;
+  if(done) action=`<button class="btn-approve done" data-approve>${check}<span>Deliverable complete</span></button>`;
+  else if(confirming) action=`<div class="confirm-wrap confirming">
+      <div class="confirm-q">You're marking your ${w.deliverable.toLowerCase()} as produced — it will fold into your blueprint. Ready?</div>
+      <div class="confirm-row"><button class="wsn" data-confirmno>Not yet</button><button class="btn-approve" data-confirmyes>${check}<span>Yes, mark complete</span></button></div></div>`;
+  else action=`<button class="btn-approve" data-approve>${check}<span>Mark Weekly Deliverable Complete</span></button>`;
   $('#stComplete').innerHTML=`
     <div class="k">${w.no} · ${w.title}</div>
     <h3 class="serif">${done?'Chapter complete.':'Ready to complete this chapter?'}</h3>
-    <p class="cmsg">${done?'This deliverable is marked complete and folded into your progress.':'Checking tasks isn’t the same as producing the outcome. When your '+w.deliverable.toLowerCase()+' genuinely exists, mark it complete.'}</p>
+    <p class="cmsg">${done?'This deliverable is marked complete and folded into your blueprint.':'Checking tasks isn’t the same as producing the outcome. When your '+w.deliverable.toLowerCase()+' genuinely exists, complete it.'}</p>
     <div class="complete-ring ring" data-completering>${ringSVG(150,4,weekPct(w),34)}</div>
-    <button class="btn-approve ${done?'done':''}" data-approve><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg><span>${done?'Deliverable complete':'Mark Weekly Deliverable Complete'}</span></button>
+    ${action}
+    <div class="completed-summary ${done?'show':''}">${completedSummaryHTML(w)}</div>
     <div class="complete-next ${done?'show':''}" data-nextwrap>${completeNextHTML(w)}</div>`;
   const r=$('#stComplete [data-completering]');if(r)setTimeout(()=>setRing(r,weekPct(w)),60);
+}
+function completedSummaryHTML(w){
+  const items=[w.deliverable];
+  w.build.forEach(b=>{const v=val(S.build,w.id,b.id);if(b.type!=='check'&&v&&(''+v).trim())items.push(b.label);});
+  const uniq=[...new Set(items)].slice(0,5);
+  return `<div class="k">What you completed</div>${uniq.map(i=>`<div class="cs-item">${'<svg viewBox=\"0 0 24 24\"><path d=\"M20 6L9 17l-5-5\"/></svg>'}${esc(i)}</div>`).join('')}`;
 }
 function completeNextHTML(w){
   const list=flat(),idx=list.findIndex(x=>x.id===w.id),next=list[idx+1];
@@ -1297,9 +1475,23 @@ document.addEventListener('click',e=>{if(!capPanel.contains(e.target)&&!$('#capC
 
 /* ── [E9] JOURNAL LAYER ── */
 let jvFilter='all';
-function openJournal(from){journal.classList.add('show');journal.setAttribute('aria-hidden','false');document.body.classList.add('locked');capsule.classList.remove('show');buildJournal();S.ui.journalFrom=from||S.ui.lastWeek;save();}
-function closeJournal(){journal.classList.remove('show');journal.setAttribute('aria-hidden','true');if(!workspace.classList.contains('show')){document.body.classList.remove('locked');if(introDismissed)capsule.classList.add('show');}}
+function journalContextWeek(){return workspace.classList.contains('show')?weekById(WS.wid):currentWeek();}
+function openJournal(){
+  const cw=journalContextWeek();
+  $('#jvHere').textContent=cw?(cw.phase.label+' · '+cw.title):'Overview';
+  $('#jvReflectHere').style.display=cw?'':'none';
+  $('#journal-scrim').classList.add('show');
+  journal.classList.add('show');journal.setAttribute('aria-hidden','false');
+  document.body.classList.add('locked');capsule.classList.remove('show');
+  buildJournal();S.ui.journalFrom=S.ui.lastWeek;save();
+}
+function closeJournal(){
+  journal.classList.remove('show');journal.setAttribute('aria-hidden','true');$('#journal-scrim').classList.remove('show');
+  if(!workspace.classList.contains('show')&&!$('#blueprint').classList.contains('show')){document.body.classList.remove('locked');if(introDismissed)capsule.classList.add('show');}
+}
 $('#jvClose').addEventListener('click',closeJournal);
+$('#journal-scrim').addEventListener('click',closeJournal);
+$('#jvReflectHere').addEventListener('click',()=>{const cw=journalContextWeek();if(cw){closeJournal();openWeek(cw.id,'review');setTimeout(()=>{const ta=$('#stReview [data-reflect]');if(ta)ta.focus();},500);}});
 function buildJournal(){
   $('#jvFilters').innerHTML=`<button class="jv-filter ${jvFilter==='all'?'on':''}" data-jf="all">All</button>`+
     CONTENT.phases.map(p=>`<button class="jv-filter ${jvFilter===p.id?'on':''}" data-jf="${p.id}">${p.label}</button>`).join('');
@@ -1343,6 +1535,7 @@ function refreshAll(){
   $('#curWeekSub').textContent=cw?(cw.no+' · '+cw.deliverable):'A launch-ready business';
   $('#welcomeMsg').textContent=overallPct()>=100?"Your business is real, professional, and launch-ready. You built this.":PHASE_WELCOME[cpi];
   $('#nextAction').textContent=nextActionText();
+  refreshBlueprint();   // the living artifact updates with progress
 }
 
 /* ── completion flourish (restrained) ── */
@@ -1384,10 +1577,20 @@ document.addEventListener('click',e=>{
     if(!S.build[w.id])S.build[w.id]={};S.build[w.id][bid]=cur?'0':'1';bc.classList.toggle('on',!cur);bc.setAttribute('aria-checked',(!cur));save();updateAfterInput();return;}
   // checklist
   const ck=t.closest('[data-chk]');if(ck){const w=weekById(WS.wid);const i=ck.dataset.chk,k=w.id+'-'+i;S.checks[k]=!S.checks[k];ck.classList.toggle('on',S.checks[k]);save();updateAfterInput();return;}
-  // approve deliverable
-  if(t.closest('[data-approve]')){const w=weekById(WS.wid);const now=!delivDone(w);S.deliver[w.id]=now;save();
-    renderComplete(w);setStateActive();refreshAll();
-    if(now){flourish();maybePhaseMoment(w);}return;}
+  // approve → confirm → complete (restrained two-step)
+  if(t.closest('[data-approve]')){const w=weekById(WS.wid);
+    if(delivDone(w)){S.deliver[w.id]=false;save();renderComplete(w);setStateActive();refreshAll();return;} // undo
+    WS.confirming=true;renderComplete(w);return;}
+  if(t.closest('[data-confirmno]')){WS.confirming=false;renderComplete(weekById(WS.wid));return;}
+  if(t.closest('[data-confirmyes]')){const w=weekById(WS.wid);S.deliver[w.id]=true;WS.confirming=false;save();
+    renderComplete(w);setStateActive();refreshAll();flourish();maybePhaseMoment(w);return;}
+  // blueprint / day90
+  if(t.closest('[data-day90continue]')){const cw=currentWeek();closeBlueprint();if(cw)setTimeout(()=>openWeek(cw.id,S.ui['state_'+cw.id]||'intro'),260);return;}
+  if(t.closest('#openBlueprintOv')||t.closest('#capBlueprint')){openBlueprint();return;}
+  if(t.closest('#bpClose')){closeBlueprint();return;}
+  // returning arrival actions
+  if(t.closest('#returnContinue')){const w=currentWeek();dismissIntro();if(w)setTimeout(()=>openWeek(w.id,S.ui['state_'+w.id]||'intro'),820);return;}
+  if(t.closest('#returnEnter')){dismissIntro();return;}
   // complete → next
   const gn=t.closest('[data-gonext]');if(gn){openWeek(gn.dataset.gonext,'intro');return;}
   if(t.closest('[data-closews]')){closeWeek();return;}
@@ -1460,12 +1663,97 @@ function scrollToPhase(pid){
   window.scrollTo({top:b.offsetTop+ (RM||SMALL()?0:window.innerHeight*0.15),behavior:RM?'auto':'smooth'});
 }
 
+/* ── [E9b] BLUEPRINT LAYER (living artifact) + DAY 90 DESTINATION ── */
+const BP_LBL={empty:"Not started",progress:"In progress",draft:"Drafted",approved:"Approved"};
+function bpSectionState(sec){const w=weekById(sec.weeks[0]);
+  if(delivDone(w))return 'approved';
+  if(buildFrac(w)>0)return 'draft';
+  if(exploreFrac(w)>0)return 'progress';
+  return 'empty';}
+function bpApprovedCount(){return BLUEPRINT_SECTIONS.filter(s=>bpSectionState(s)==='approved').length;}
+function renderSpine(hostId,fillId,withOpen){
+  const host=$('#'+hostId);if(!host)return;
+  const rows=BLUEPRINT_SECTIONS.map(sec=>{
+    const st=bpSectionState(sec);let txt,cls='';
+    if(st==='empty'){cls='empty';txt='Begins in '+weekById(sec.weeks[0]).no+'.';}
+    else if(st==='progress'){txt='In progress — your thinking is underway.';}
+    else{const v=sec.preview();txt=v?firstLine(v).slice(0,150):'Drafted.';}
+    return `<div class="bp-sec st-${st}"><span class="node"></span>
+      <div class="bp-top"><h4 class="serif">${sec.title}</h4><span class="bp-state">${BP_LBL[st]}</span></div>
+      <div class="bp-preview-text ${cls}">${esc(txt)}</div>
+      ${withOpen?`<span class="bp-open" data-openweek="${sec.weeks[0]}" role="button" tabindex="0">Open ${weekById(sec.weeks[0]).no} →</span>`:''}</div>`;
+  }).join('');
+  host.innerHTML=`<div class="spine-fill" id="${fillId}"></div>`+rows;
+}
+function refreshBlueprint(){
+  renderSpine('bpSpineOv','bpSpineFillOv',false);
+  renderSpine('bpSpine','bpSpineFill',true);
+  const approved=bpApprovedCount(),pct=Math.round(approved/BLUEPRINT_SECTIONS.length*100);
+  const f1=$('#bpSpineFillOv'),f2=$('#bpSpineFill');
+  if(f1)f1.style.height=(approved/BLUEPRINT_SECTIONS.length*100)+'%';
+  if(f2)f2.style.height=(approved/BLUEPRINT_SECTIONS.length*100)+'%';
+  const c=$('#bpCountOv');if(c)c.textContent=approved+' / '+BLUEPRINT_SECTIONS.length+' sections';
+  const ring=$('#bpHeroRing');if(ring){if(!ring.querySelector('svg'))ring.innerHTML=ringSVG(84,4,0,22);setRing(ring,pct);}
+  renderDay90();
+}
+function renderDay90(){
+  const done=flat().filter(delivDone),total=flat().length,complete=overallPct()>=100,cw=currentWeek();
+  const w=$('#day90Wrap');if(!w)return;
+  w.innerHTML=`<div class="day90">
+    <div class="d-top"><div class="eyebrow">Day 90 · The Destination</div>
+      <h2 class="serif">${complete?'A real, launch-ready business.':'Your Day 90 destination.'}</h2>
+      <p>${complete?'You built this — a business that genuinely exists and is ready to be introduced, on your terms.':'This is what you are building toward. It fills in as you complete each chapter — not a full client list or replaced income, but a business that is real and launch-ready.'}</p></div>
+    <div class="d-grid">
+      <div class="d-cell"><div class="k">Overall</div><div class="v serif">${overallPct()}<small>%</small></div></div>
+      <div class="d-cell"><div class="k">Deliverables</div><div class="v serif">${done.length}<small> / ${total}</small></div></div>
+      <div class="d-cell"><div class="k">Blueprint</div><div class="v serif">${bpApprovedCount()}<small> / 8</small></div></div>
+    </div>
+    <div class="d-list"><div class="k">Weekly deliverables</div>
+      ${flat().map(x=>`<div class="d-deliv ${delivDone(x)?'on':''}"><span class="dot"></span>${x.no} · ${x.deliverable}</div>`).join('')}</div>
+    <div class="d-next"><p style="color:rgba(244,238,227,.82);font-family:var(--f-book);margin-bottom:16px">${complete?'Next recommended stage — introduce your business publicly and begin the conversations you prepared for.':(cw?'Next — continue '+cw.no+' · '+cw.title+'.':'Keep building.')}</p>
+      <button class="btn" data-day90continue>${complete?'Return to your journey':(cw?'Continue Building':'Return to your journey')}<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+  </div>`;
+}
+function openBlueprint(){refreshBlueprint();$('#blueprint').classList.add('show');$('#blueprint').setAttribute('aria-hidden','false');document.body.classList.add('locked');capsule.classList.remove('show');$('#blueprint .bp-body').scrollTop=0;}
+function closeBlueprint(){$('#blueprint').classList.remove('show');$('#blueprint').setAttribute('aria-hidden','true');if(!workspace.classList.contains('show')){document.body.classList.remove('locked');if(introDismissed)capsule.classList.add('show');}}
+
+/* ── RETURNING ARRIVAL ── shortened for repeat visits ── */
+function hasProgress(){return flat().some(w=>delivDone(w)||taskCount(w)>0
+  ||(S.explore[w.id]&&Object.keys(S.explore[w.id]).length)
+  ||(S.build[w.id]&&Object.keys(S.build[w.id]).length)
+  ||(S.reflect[w.id]||'').trim()||(S.notes[w.id]||'').trim());}
+function isReturning(){return !!S.visited||hasProgress();}
+function setupReturningArrival(){
+  if(!isReturning())return;
+  const cp=currentPhase(),cw=currentWeek();
+  $('#introEnter').innerHTML=`<div class="intro-return go">
+    <div class="rk">Welcome back, Megan</div>
+    <div class="rv">${overallPct()>=100?'Your business is launch-ready. Step back in whenever you like.':PHASE_WELCOME[CONTENT.phases.indexOf(cp)]}</div>
+    <div class="rrow">
+      <div class="c"><div class="k">Current phase</div><div class="v serif">${cp.label}</div></div>
+      <div class="c"><div class="k">Current chapter</div><div class="v serif">${cw?cw.title:'Complete'}</div></div>
+      <div class="c"><div class="k">Progress</div><div class="v serif">${overallPct()}%</div></div>
+    </div>
+    <div class="racts">
+      ${cw?`<button class="btn" id="returnContinue"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Continue Building</button>`:''}
+      <button class="btn ghost" id="returnEnter">Enter your journey</button>
+    </div></div>`;
+  const sc=$('#introScroll');if(sc)sc.style.display='none';
+}
+
+/* ── PHASE THRESHOLDS ── reveal a phase as it is crossed into ── */
+function initThresholds(){
+  const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)en.target.classList.add('entered');}),{threshold:.2,rootMargin:'-8% 0px'});
+  $$('.phase-block').forEach(b=>io.observe(b));
+}
+
 /* ── [E10] BOOT ── */
 function boot(){
-  buildJourney();buildPhaseBlocks();buildDest();
+  buildJourney();buildPhaseBlocks();
   collectParallax();sizePhaseBlocks();
-  Object.keys(seenPhaseDone);CONTENT.phases.forEach(p=>seenPhaseDone[p.id]=phaseDone(p));
-  refreshAll();initReveal();updateCapsule();
+  CONTENT.phases.forEach(p=>seenPhaseDone[p.id]=phaseDone(p));
+  refreshAll();initReveal();initThresholds();updateCapsule();
+  setupReturningArrival();   // shortened arrival if data exists
   runIntro();
   window.addEventListener('scroll',onScroll,{passive:true});
   let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{collectParallax();sizePhaseBlocks();applyParallax();},150);});
